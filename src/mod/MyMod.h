@@ -1,30 +1,59 @@
 #pragma once
 
-#include <optional>
+#include <string>
+#include <string_view>
 
-#include "mod/Config.h"
-
-#include <pl/Mod.hpp>
+#include <pl/Config.hpp>
 
 namespace clange_me {
 
-class ClangeMeMod {
-  public:
-    static ClangeMeMod &instance();
+struct ModConfig {
+    int version = 1;
+    bool enabled = true;
 
-    ClangeMeMod();
+    bool hudEnabled = true;
+    bool offlineAssistant = true;
+    bool mobRadar = true;
+    bool threatAlerts = true;
+    bool healthDisplay = true;
 
-    [[nodiscard]] ll::mod::NativeMod &getSelf() const { return mSelf; }
+    int hudOpacity = 85;
 
-    bool load();
-    bool enable();
-    bool disable();
-    bool unload();
-
-  private:
-    ll::mod::NativeMod &mSelf;
-    ModConfig mConfig;
-    std::optional<pl::config::ConfigFile<ModConfig>> mConfigFile;
+    std::string assistantName = "JARVIS MARK II";
+    std::string message = "At your service.";
 };
 
-} // namespace clange_me
+nlohmann::json makeDefaultConfigJson();
+nlohmann::json makeConfigSchemaJson();
+
+}
+
+template <> struct pl::config::Schema<clange_me::ModConfig> {
+    static constexpr std::string_view title = "JARVIS MARK II";
+    static constexpr std::string_view description = "Offline AI companion HUD";
+
+    static constexpr FieldSchema field(std::string_view name) {
+        if (name == "version")
+            return {.title = "Version", .readOnly = true};
+        if (name == "enabled")
+            return {.title = "Enabled"};
+        if (name == "hudEnabled")
+            return {.title = "JARVIS HUD"};
+        if (name == "offlineAssistant")
+            return {.title = "Offline Assistant"};
+        if (name == "mobRadar")
+            return {.title = "Mob Radar"};
+        if (name == "threatAlerts")
+            return {.title = "Threat Alerts"};
+        if (name == "healthDisplay")
+            return {.title = "Health Display"};
+        if (name == "hudOpacity")
+            return {.title = "HUD Opacity"};
+        if (name == "assistantName")
+            return {.title = "Assistant Name"};
+        if (name == "message")
+            return {.title = "Assistant Message"};
+        return {};
+    }
+};
+
